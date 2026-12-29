@@ -1,0 +1,9 @@
+project: savantenvs/dasel
+target: reader_ini
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/reader_ini/testsuite
+cmds:
+  - cmd: /mayhem/reader_ini
+    libfuzzer: true
+    timeout: 10

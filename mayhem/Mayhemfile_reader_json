@@ -1,0 +1,9 @@
+project: savantenvs/dasel
+target: reader_json
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/reader_json/testsuite
+cmds:
+  - cmd: /mayhem/reader_json
+    libfuzzer: true
+    timeout: 10

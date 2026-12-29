@@ -1,0 +1,9 @@
+project: savantenvs/dasel
+target: selector_doc
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/selector_doc/testsuite
+cmds:
+  - cmd: /mayhem/selector_doc
+    libfuzzer: true
+    timeout: 10

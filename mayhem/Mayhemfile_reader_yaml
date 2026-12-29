@@ -1,0 +1,9 @@
+project: savantenvs/dasel
+target: reader_yaml
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/reader_yaml/testsuite
+cmds:
+  - cmd: /mayhem/reader_yaml
+    libfuzzer: true
+    timeout: 10

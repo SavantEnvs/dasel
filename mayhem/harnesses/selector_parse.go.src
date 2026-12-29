@@ -1,0 +1,14 @@
+// Selector parser harness: arbitrary bytes as a dasel selector.
+package harness
+
+import (
+	"testing"
+
+	"github.com/tomwright/dasel/v3/selector"
+)
+
+func FuzzTarget(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		_, _ = selector.Parse(string(data))
+	})
+}

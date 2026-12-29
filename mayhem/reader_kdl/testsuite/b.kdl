@@ -1,0 +1,5 @@
+/-skipped
+outer {
+  /- inner
+  kept
+}

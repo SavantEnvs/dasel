@@ -1,0 +1,9 @@
+project: savantenvs/dasel
+target: reader_kdl
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/reader_kdl/testsuite
+cmds:
+  - cmd: /mayhem/reader_kdl
+    libfuzzer: true
+    timeout: 10

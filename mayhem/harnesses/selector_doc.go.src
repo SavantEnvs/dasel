@@ -1,0 +1,50 @@
+// Selector-on-fuzzed-document harness: input is "<doc format byte>" + document + NUL + selector.
+// An odd first byte makes the document YAML, an even one JSON. Reaches executor paths the fixed
+// document of execute_selector cannot (maps, sets, odd shapes, metadata, large ranges).
+package harness
+
+import (
+	"bytes"
+	"context"
+	"testing"
+
+	"github.com/tomwright/dasel/v3/execution"
+	"github.com/tomwright/dasel/v3/parsing"
+	_ "github.com/tomwright/dasel/v3/parsing/csv"
+	_ "github.com/tomwright/dasel/v3/parsing/d"
+	_ "github.com/tomwright/dasel/v3/parsing/hcl"
+	_ "github.com/tomwright/dasel/v3/parsing/ini"
+	_ "github.com/tomwright/dasel/v3/parsing/json"
+	_ "github.com/tomwright/dasel/v3/parsing/kdl"
+	_ "github.com/tomwright/dasel/v3/parsing/plain"
+	_ "github.com/tomwright/dasel/v3/parsing/toml"
+	_ "github.com/tomwright/dasel/v3/parsing/xml"
+	_ "github.com/tomwright/dasel/v3/parsing/yaml"
+)
+
+func FuzzTarget(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) < 1 {
+			return
+		}
+		format := parsing.Format("json")
+		if data[0]&1 == 1 {
+			format = "yaml"
+		}
+		docBytes, sel, ok := bytes.Cut(data[1:], []byte{0})
+		if !ok {
+			return
+		}
+		r, err := format.NewReader(parsing.DefaultReaderOptions())
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, err := r.Read(docBytes)
+		if err != nil {
+			return
+		}
+		funcs := execution.DefaultFuncCollection.Copy().Delete("readFile")
+		opts := execution.NewOptions(execution.WithFuncs(funcs), execution.WithUnstable())
+		_, _ = execution.ExecuteSelector(context.Background(), string(sel), v, opts)
+	})
+}

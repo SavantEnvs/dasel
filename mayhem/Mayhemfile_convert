@@ -1,0 +1,9 @@
+project: savantenvs/dasel
+target: convert
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/convert/testsuite
+cmds:
+  - cmd: /mayhem/convert
+    libfuzzer: true
+    timeout: 10

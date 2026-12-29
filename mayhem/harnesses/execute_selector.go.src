@@ -1,0 +1,56 @@
+// Selector executor harness: arbitrary bytes as a selector, run against a fixed JSON document
+// with the built-in functions (readFile removed: it reads local files).
+package harness
+
+import (
+	"context"
+	"testing"
+
+	"github.com/tomwright/dasel/v3/execution"
+	"github.com/tomwright/dasel/v3/parsing"
+	_ "github.com/tomwright/dasel/v3/parsing/csv"
+	_ "github.com/tomwright/dasel/v3/parsing/d"
+	_ "github.com/tomwright/dasel/v3/parsing/hcl"
+	_ "github.com/tomwright/dasel/v3/parsing/ini"
+	_ "github.com/tomwright/dasel/v3/parsing/json"
+	_ "github.com/tomwright/dasel/v3/parsing/kdl"
+	_ "github.com/tomwright/dasel/v3/parsing/plain"
+	_ "github.com/tomwright/dasel/v3/parsing/toml"
+	_ "github.com/tomwright/dasel/v3/parsing/xml"
+	_ "github.com/tomwright/dasel/v3/parsing/yaml"
+)
+
+const doc = `{
+	"name": "Tom",
+	"empty": "",
+	"unicode": "Ägir 名前",
+	"age": 30,
+	"zero": 0,
+	"neg": -1.5,
+	"ok": true,
+	"none": null,
+	"tags": ["a", "b", "c"],
+	"nums": [3, 1, 2],
+	"users": [
+		{"name": "Alice", "age": 25, "roles": ["admin"]},
+		{"name": "Bob", "age": 17, "roles": []}
+	],
+	"nested": {"a": {"b": {"c": [1, {"d": "e"}]}}}
+}`
+
+func FuzzTarget(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		r, err := parsing.Format("json").NewReader(parsing.DefaultReaderOptions())
+		if err != nil {
+			t.Fatal(err)
+		}
+		// A fresh document per input: selectors may assign into it.
+		v, err := r.Read([]byte(doc))
+		if err != nil {
+			t.Fatal(err)
+		}
+		funcs := execution.DefaultFuncCollection.Copy().Delete("readFile")
+		opts := execution.NewOptions(execution.WithFuncs(funcs), execution.WithUnstable())
+		_, _ = execution.ExecuteSelector(context.Background(), string(data), v, opts)
+	})
+}

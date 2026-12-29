@@ -1,0 +1,9 @@
+project: savantenvs/dasel
+target: reader_hcl
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/reader_hcl/testsuite
+cmds:
+  - cmd: /mayhem/reader_hcl
+    libfuzzer: true
+    timeout: 10
